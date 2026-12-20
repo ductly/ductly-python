@@ -7,6 +7,8 @@ name = "ductly"
 dynamic = ["version"]
 description = "Official Python SDK for Ductly"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Ductly" }]
 keywords = ["ductly", "sdk", "api"]
@@ -44,7 +46,7 @@ dev = [
 path = "src/ductly/_version.py"
 
 [tool.hatch.build.targets.sdist]
-include = ["src/ductly", "tests", "README.md", "CHANGELOG.md"]
+include = ["src/ductly", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ductly"]

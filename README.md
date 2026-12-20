@@ -37,3 +37,7 @@ uv build                     # build sdist and wheel into dist/
 2. Commit, then tag the commit with `v<version>` (for example `v0.1.0`) and push the tag.
 3. The `Release` workflow builds the distributions, checks that the tag matches the
    package version, and publishes to PyPI using trusted publishing.
+
+## License
+
+Released under the [MIT License](LICENSE).
