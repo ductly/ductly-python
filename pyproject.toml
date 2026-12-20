@@ -11,9 +11,12 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Ductly" }]
-keywords = ["ductly", "sdk", "api"]
+keywords = ["ductly", "sdk", "tunnel", "localhost", "django", "webhooks"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
+    "Framework :: Django",
+    "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.2",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -26,7 +29,14 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
-dependencies = []
+# The native core (closed source, binary wheels) built from the private
+# Ductly monorepo. Pin to its minor version: its Python surface is the
+# contract between the two repositories.
+dependencies = ["ductly-core>=0.1.0,<0.2"]
+
+# One install target per framework integration: `pip install "ductly[django]"`.
+[project.optional-dependencies]
+django = ["django>=4.2"]
 
 [project.urls]
 Homepage = "https://github.com/ductly/ductly-python"
@@ -40,6 +50,8 @@ dev = [
     "pytest-cov>=5",
     "mypy>=1.11",
     "ruff>=0.6",
+    "django>=4.2",
+    "django-stubs>=5.0",
 ]
 
 [tool.hatch.version]
@@ -67,6 +79,11 @@ skip_covered = true
 python_version = "3.10"
 strict = true
 files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+# Until the ductly-core wheel (which ships its own type stubs) is installed.
+module = ["ductly_core"]
+ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 100
