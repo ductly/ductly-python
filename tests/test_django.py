@@ -116,7 +116,7 @@ def test_not_signed_in_without_a_terminal(core: State, served: list[dict[str, An
     core.signed_in = False
     _, err = runserver("8131")
     assert served and not core.opened and not core.logins
-    assert "python -m ductly login" in err
+    assert "ductly auth login" in err
 
 
 def test_not_signed_in_at_a_terminal_signs_in(

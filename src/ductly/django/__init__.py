@@ -28,7 +28,7 @@ same name, so a deployment can configure it without touching settings.py):
     ``True`` for a fresh temporary URL on every run.
 ``DUCTLY_API_KEY``
     Portal API key. Default: ``DUCTLY_API_KEY`` from the environment, then
-    the saved sign-in (``python -m ductly login``). When there is none and
+    the saved sign-in (``ductly auth login``). When there is none and
     the terminal is interactive, ``runserver`` signs you in through the
     browser first.
 ``DUCTLY_PORTAL_URL``, ``DUCTLY_CONDUIT``, ``DUCTLY_CACERT``, ``DUCTLY_SERVER_NAME``

@@ -13,8 +13,10 @@ All notable changes to this project are documented here. The format follows
   `runserver` serves the app on a public URL, survives autoreloads, trusts the
   public host in `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS`, and signs in through
   the browser on first use. `--no-ductly` / `--ductly`, `DUCTLY_*` settings.
-- Sign-in shared with the Ductly CLI: `ductly.login()`, `ductly.login_with_key()`,
-  `python -m ductly login [--with-key]`; and `python -m ductly http PORT`.
+- The full Ductly CLI as the `ductly` command (and `python -m ductly`): the
+  native binary bundled in the `ductly-core` wheel. `DUCTLY_BINARY` overrides it.
+- Sign-in shared with the CLI: `ductly auth login [--with-key]`, or
+  `ductly.login()` / `ductly.login_with_key()` from Python.
 
 ## [0.1.0]
 

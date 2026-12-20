@@ -122,7 +122,7 @@ class Command(BaseRunserverCommand):
         if not (sys.stdin.isatty() and sys.stdout.isatty()):
             self.stderr.write(
                 self.style.WARNING(
-                    "Ductly: not signed in, so no public URL. Run `python -m ductly login` "
+                    "Ductly: not signed in, so no public URL. Run `ductly auth login` "
                     "once, or set DUCTLY_API_KEY."
                 )
             )

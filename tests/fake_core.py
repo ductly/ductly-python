@@ -56,6 +56,7 @@ class State:
     tunnels: list[Tunnel] = field(default_factory=list)
     saved_keys: list[tuple[str, str | None]] = field(default_factory=list)
     logins: list[str | None] = field(default_factory=list)
+    cli_path: str | None = None
 
 
 state = State()
@@ -133,3 +134,7 @@ def save_api_key(api_key: str, portal_url: str | None = None) -> str:
 
 def signed_in(api_key: str | None = None) -> bool:
     return bool(api_key) or state.signed_in
+
+
+def cli_path() -> str | None:
+    return state.cli_path

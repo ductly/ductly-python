@@ -14,6 +14,15 @@ install target:
 
 More frameworks (Flask, FastAPI/Uvicorn, ...) will follow as their own extras.
 
+Every install also includes the full [Ductly CLI](https://app.ductly.io/docs/cli)
+as the `ductly` command, so `pip install ductly` is all you need on Windows too:
+
+```bash
+ductly http 3000              # share a local server
+ductly files ./dist           # share a folder
+ductly -- npm run dev         # start a dev server and share it
+```
+
 Requires Python 3.10 or newer and a free Ductly account.
 
 ## Django
@@ -85,7 +94,7 @@ to the `ductly` logger. Options: `host`, `hostname`, `temporary`, `api_key`,
 `AuthRequiredError`, `InvalidApiKeyError`, `HostnameInUseError`,
 `ConcurrentLimitError` and `BlockedError`, each with a stable `kind` code.
 
-From a shell: `python -m ductly http 8000`.
+From a shell, use the bundled CLI: `ductly http 8000`.
 
 ## Signing in
 
@@ -93,9 +102,11 @@ The SDK, the `ductly` CLI and the Mac app share one sign-in, the API key in
 `~/.ductly/config.json`. Signing in with any of them signs in all of them.
 
 ```bash
-python -m ductly login              # through the browser (or create a free account)
-python -m ductly login --with-key   # paste an API key from the portal, for servers
+ductly auth login              # through the browser (or create a free account)
+ductly auth login --with-key   # paste an API key from the portal, for servers
 ```
+
+From Python: `ductly.login()` and `ductly.login_with_key(key)`.
 
 `DUCTLY_API_KEY` in the environment takes precedence over the saved key.
 
@@ -109,8 +120,23 @@ automatically as a binary wheel for CPython 3.10+ on:
 - Windows x86_64
 
 The SDK connects with the HTTP-upgrade method only. On a network that blocks
-it, use the [`ductly` CLI](https://app.ductly.io/docs/cli), which falls back to
-HTTP/2, SSE and long polling.
+it, use the bundled `ductly` CLI, which falls back to HTTP/2, SSE and long
+polling.
+
+## The `ductly` command
+
+The CLI is a native binary that ships inside the platform's `ductly-core`
+wheel; the `ductly` command (and `python -m ductly`) runs it with your
+arguments. Set `DUCTLY_BINARY` to run a different `ductly` binary instead.
+New CLI releases arrive with new `ductly-core` releases; pip leaves an
+installed dependency alone on `pip install -U ductly`, so upgrade both:
+
+```bash
+pip install -U ductly ductly-core
+```
+
+If you also installed the CLI another way (the install script, Homebrew),
+whichever `ductly` comes first on your `PATH` wins.
 
 ## How it fits together
 
@@ -118,7 +144,7 @@ This repository is the public part of the SDK: the Python API and the framework
 integrations. The tunnel client itself (portal provisioning, the post-quantum
 TLS and end-to-end encryption, multiplexing and reconnects) is the
 closed-source `ductly-core` package, written in Rust and imported here as
-`ductly_core`. Tests in this repository run against an in-memory fake of it
+`ductly_core`, which also carries the CLI binary. Tests in this repository run against an in-memory fake of it
 (`tests/fake_core.py`), which must match its surface.
 
 ## Development

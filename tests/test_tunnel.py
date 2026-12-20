@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import sys
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -98,21 +100,51 @@ def test_login_prints_url_and_saves(core: State, capsys: pytest.CaptureFixture[s
     assert ductly.is_signed_in()
 
 
-def test_cli_login_with_key(core: State, monkeypatch: pytest.MonkeyPatch) -> None:
-    import io
+@pytest.mark.skipif(sys.platform == "win32", reason="uses a shell script as the binary")
+def test_cli_runs_the_bundled_binary(
+    core: State, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv("DUCTLY_BINARY", raising=False)
+    from ductly.cli import main
 
-    from ductly.__main__ import main
+    script = tmp_path / "ductly"
+    script.write_text('#!/bin/sh\necho "$@" > "$(dirname "$0")/args"\nexit 3\n')
+    script.chmod(0o755)
+    core.cli_path = str(script)
+    assert main(["http", "8000", "--hostname", "x.example"]) == 3
+    assert (tmp_path / "args").read_text() == "http 8000 --hostname x.example\n"
 
-    monkeypatch.setattr("sys.stdin", io.StringIO("dk_live_123\n"))
-    assert main(["login", "--with-key"]) == 0
-    assert core.saved_keys == [("dk_live_123", None)]
+
+def test_cli_binary_override(core: State, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from ductly.cli import binary_path
+
+    monkeypatch.delenv("DUCTLY_BINARY", raising=False)
+    core.cli_path = "/bundled/ductly"
+    assert binary_path() == "/bundled/ductly"
+    monkeypatch.setenv("DUCTLY_BINARY", str(tmp_path / "mine"))
+    assert binary_path() == str(tmp_path / "mine")
 
 
-def test_cli_http_reports_auth_required(core: State, capsys: pytest.CaptureFixture[str]) -> None:
-    import ductly_core
+def test_cli_without_a_bundled_binary(
+    core: State, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from ductly.cli import main
 
-    from ductly.__main__ import main
+    monkeypatch.delenv("DUCTLY_BINARY", raising=False)
+    assert main(["--version"]) == 127
+    assert "no bundled Ductly CLI" in capsys.readouterr().err
 
-    core.open_error = ductly_core.AuthRequiredError("A Ductly account is required")
-    assert main(["http", "8000"]) == 1
-    assert "python -m ductly login" in capsys.readouterr().err
+
+def test_console_script_execs(core: State, monkeypatch: pytest.MonkeyPatch) -> None:
+    import os
+
+    from ductly import cli
+
+    monkeypatch.delenv("DUCTLY_BINARY", raising=False)
+    core.cli_path = "/bundled/ductly"
+    calls: list[tuple[str, list[str]]] = []
+    monkeypatch.setattr(os, "execv", lambda path, args: calls.append((path, args)))
+    monkeypatch.setattr("sys.argv", ["ductly", "auth", "login"])
+    monkeypatch.setattr("sys.platform", "linux")
+    cli.main()
+    assert calls == [("/bundled/ductly", ["/bundled/ductly", "auth", "login"])]
