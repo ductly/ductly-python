@@ -9,10 +9,16 @@ The framework-agnostic API::
     with ductly.connect(8000) as tunnel:
         print(tunnel.url)
         tunnel.wait()
+
+and its native asyncio twin::
+
+    async with ductly.aconnect(8000) as tunnel:
+        print(tunnel.url)
+        await tunnel.wait()
 """
 
 from ductly._version import __version__
-from ductly.auth import is_signed_in, login, login_with_key
+from ductly.auth import alogin, is_signed_in, login, login_with_key
 from ductly.errors import (
     AuthRequiredError,
     BlockedError,
@@ -21,9 +27,10 @@ from ductly.errors import (
     HostnameInUseError,
     InvalidApiKeyError,
 )
-from ductly.tunnel import Event, Tunnel, connect
+from ductly.tunnel import AsyncTunnel, Event, Tunnel, aconnect, connect
 
 __all__ = [
+    "AsyncTunnel",
     "AuthRequiredError",
     "BlockedError",
     "ConcurrentLimitError",
@@ -33,6 +40,8 @@ __all__ = [
     "InvalidApiKeyError",
     "Tunnel",
     "__version__",
+    "aconnect",
+    "alogin",
     "connect",
     "is_signed_in",
     "login",

@@ -10,9 +10,10 @@ install target:
 | Framework | Install                       | Status    |
 |-----------|-------------------------------|-----------|
 | Django    | `pip install "ductly[django]"` | available |
+| FastAPI / ASGI | `pip install ductly`     | use `ductly.aconnect()` in the lifespan |
 | Any other | `pip install ductly`          | use `ductly.connect()` |
 
-More frameworks (Flask, FastAPI/Uvicorn, ...) will follow as their own extras.
+More frameworks (Flask, a FastAPI/Uvicorn extra, ...) will follow as their own extras.
 
 Every install also includes the full [Ductly CLI](https://app.ductly.io/docs/cli)
 as the `ductly` command, so `pip install ductly` is all you need on Windows too:
@@ -95,6 +96,37 @@ to the `ductly` logger. Options: `host`, `hostname`, `temporary`, `api_key`,
 `ConcurrentLimitError` and `BlockedError`, each with a stable `kind` code.
 
 From a shell, use the bundled CLI: `ductly http 8000`.
+
+## FastAPI, uvicorn and asyncio
+
+`ductly.aconnect()` is the native asyncio twin of `connect()`: opening, waiting
+and closing are awaitables on the running loop (asyncio or uvloop), so nothing
+blocks the event loop. Open it from your app's lifespan:
+
+```python
+from contextlib import asynccontextmanager
+
+import ductly
+from fastapi import FastAPI
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with ductly.aconnect(8000) as tunnel:  # uvicorn's port
+        print("Public URL:", tunnel.url)
+        yield
+
+
+app = FastAPI(lifespan=lifespan)
+```
+
+`await ductly.aconnect(port)` also works and returns an `AsyncTunnel` (`url`,
+`state`, `await tunnel.wait()`, `await tunnel.close()`). `on_event` may be a
+coroutine function. Cancelling an `await` cancels that operation, except
+`close()`, which always completes. uvicorn runs the lifespan before it binds
+its port, so a request in the first few milliseconds can get Ductly's "nothing
+answered" page. Under `uvicorn --reload` the tunnel reconnects after each
+reload. `await ductly.alogin()` signs in without blocking the loop.
 
 ## Signing in
 

@@ -7,6 +7,7 @@ events. Its surface must match ``src/ductly/_native.pyi``.
 
 from __future__ import annotations
 
+import asyncio
 import queue
 import threading
 from dataclasses import dataclass, field
@@ -89,6 +90,11 @@ class Tunnel:
         state.tunnels.append(t)
         return t
 
+    @staticmethod
+    async def open_async(local_addr: str, **kwargs: Any) -> Tunnel:
+        await asyncio.sleep(0)
+        return Tunnel.open(local_addr, **kwargs)
+
     def push(self, kind: str, message: str) -> None:
         self._events.put((kind, message))
 
@@ -100,6 +106,23 @@ class Tunnel:
 
     def wait(self, timeout: float | None = None) -> bool:
         return self._done.wait(timeout)
+
+    async def next_event_async(self) -> tuple[str, str] | None:
+        while True:
+            try:
+                return self._events.get_nowait()
+            except queue.Empty:
+                if self._done.is_set():
+                    return None
+            await asyncio.sleep(0.01)
+
+    async def wait_async(self) -> None:
+        while not self._done.is_set():
+            await asyncio.sleep(0.01)
+
+    async def close_async(self) -> None:
+        await asyncio.sleep(0)
+        self.close()
 
     def close(self) -> None:
         self.close_calls += 1
@@ -116,6 +139,15 @@ class LoginFlow:
     def finish(self, timeout: float = 900.0) -> str:
         state.signed_in = True
         return "/home/test/.ductly/config.json"
+
+    async def finish_async(self, timeout: float = 900.0) -> str:
+        await asyncio.sleep(0)
+        return self.finish(timeout)
+
+
+async def start_login_async(portal_url: str | None = None) -> LoginFlow:
+    await asyncio.sleep(0)
+    return start_login(portal_url)
 
 
 def start_login(portal_url: str | None = None) -> LoginFlow:
