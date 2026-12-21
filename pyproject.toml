@@ -43,7 +43,7 @@ ductly = "ductly.cli:main"
 # One install target per framework integration: `pip install "ductly[django]"`.
 [project.optional-dependencies]
 django = ["django>=4.2"]
-fastapi = ["fastapi>=0.110", "fastapi-cli>=0.0.5", "uvicorn>=0.29"]
+fastapi = ["fastapi>=0.110"]
 
 [project.urls]
 Homepage = "https://github.com/ductly/ductly-python"
@@ -62,6 +62,7 @@ dev = [
     "fastapi>=0.110",
     "fastapi-cli>=0.0.5",
     "uvicorn>=0.29",
+    "httpx2>=2",
 ]
 
 [tool.hatch.version]

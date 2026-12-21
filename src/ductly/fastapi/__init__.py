@@ -1,65 +1,36 @@
-"""Ductly for FastAPI: ``fastapi dev`` serves your app on a public HTTPS URL.
+"""Ductly for FastAPI: serve your app on a public HTTPS URL while you develop.
 
-Install with ``pip install "ductly[fastapi]"`` and put ``python -m ductly.fastapi``
-in front of the command you already use::
+Install with ``pip install "ductly[fastapi]"`` and add one line::
 
-    python -m ductly.fastapi dev main.py         # instead of: fastapi dev main.py
-    python -m ductly.fastapi run main.py         # instead of: fastapi run main.py
-    python -m ductly.fastapi uvicorn main:app --reload   # instead of: uvicorn ...
+    from fastapi import FastAPI
+    from ductly.fastapi import Ductly
 
-Every argument after the command goes to the FastAPI CLI (or uvicorn) unchanged.
-It opens a Ductly tunnel to the port the server binds and prints the public URL.
-The tunnel is opened by the outer process, the one that supervises
-``--reload`` and ``--workers``, so it survives code reloads.
+    app = FastAPI()
+    Ductly(app)
 
-Your app can read the public URL with :func:`public_url` and
-:func:`public_host`, for example to register webhooks, or to add the host to
-Starlette's ``TrustedHostMiddleware``.
+Then run it as usual. ``fastapi dev main.py`` and ``uvicorn main:app --reload``
+open a Ductly tunnel to the server and print its public URL. Under
+``fastapi dev`` the tunnel is opened once, by the process that watches for
+changes, so it survives code reloads. Under ``uvicorn --reload`` it is reopened
+on the same URL after each reload.
 
-Configuration (all optional): environment variables, since FastAPI has no
-settings module.
+The tunnel opens on its own only in development (``fastapi dev``, or uvicorn
+with ``--reload``), so the same app deployed with ``fastapi run``, uvicorn,
+gunicorn and so on never opens one, unless ``enabled=True`` or
+``DUCTLY_ENABLED=1`` says to. Any Starlette app works the same way.
 
-``DUCTLY_ENABLED``
-    Open the tunnel on every run (default ``true``). With ``false``, pass
-    ``--ductly`` to open it for one run; ``--no-ductly`` skips it for one run
-    either way.
-``DUCTLY_HOSTNAME``
-    A reserved hostname to serve, instead of your account's permanent URL.
-``DUCTLY_TEMPORARY``
-    ``true`` for a fresh temporary URL on every run.
-``DUCTLY_API_KEY``
-    Portal API key. Default: the saved sign-in (``ductly auth login``). When
-    there is none and the terminal is interactive, you are signed in through
-    the browser first.
-``DUCTLY_PORTAL_URL``, ``DUCTLY_CONDUIT``, ``DUCTLY_CACERT``, ``DUCTLY_SERVER_NAME``
-    For a self-hosted Ductly only: the portal, the conduit (``host:port``),
-    an extra CA certificate (PEM path) and the conduit's TLS name.
-    ``DUCTLY_DOMAIN`` sets the first two from one apex.
+Options are keyword arguments of :class:`Ductly`; each falls back to the
+environment variable of the same name (``DUCTLY_ENABLED``, ``DUCTLY_HOSTNAME``,
+``DUCTLY_TEMPORARY``, ``DUCTLY_API_KEY``), so ``DUCTLY_ENABLED=0 fastapi dev``
+skips the tunnel for one run. ``DUCTLY_PORTAL_URL``, ``DUCTLY_CONDUIT``,
+``DUCTLY_CACERT`` and ``DUCTLY_SERVER_NAME`` (or ``DUCTLY_DOMAIN``) are for a
+self-hosted Ductly.
+
+The app can read the URL with :func:`public_url` and :func:`public_host`, for
+example in its own lifespan to register webhooks. If the app uses Starlette's
+``TrustedHostMiddleware``, the public host is added to its allowed hosts.
 """
 
-from __future__ import annotations
+from ductly.fastapi._integration import PUBLIC_URL_ENV, Ductly, public_host, public_url
 
-import os
-
-__all__ = ["PUBLIC_URL_ENV", "public_host", "public_url"]
-
-#: Set by ``python -m ductly.fastapi`` once the tunnel is online. Server
-#: processes it starts, including reload and worker processes, inherit it.
-PUBLIC_URL_ENV = "DUCTLY_FASTAPI_PUBLIC_URL"
-
-
-def public_url() -> str | None:
-    """The tunnel's public URL, e.g. ``https://quiet-river.via.ductly.io``.
-
-    None when the app was not started by ``python -m ductly.fastapi``, or the
-    tunnel could not be opened.
-    """
-    return os.environ.get(PUBLIC_URL_ENV) or None
-
-
-def public_host() -> str | None:
-    """The tunnel's public hostname, e.g. ``quiet-river.via.ductly.io``, or None."""
-    url = public_url()
-    if url is None:
-        return None
-    return url.split("://", 1)[-1].rstrip("/")
+__all__ = ["PUBLIC_URL_ENV", "Ductly", "public_host", "public_url"]
