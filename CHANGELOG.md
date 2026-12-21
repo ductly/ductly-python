@@ -14,6 +14,12 @@ All notable changes to this project are documented here. The format follows
   `runserver` serves the app on a public URL, survives autoreloads, trusts the
   public host in `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS`, and signs in through
   the browser on first use. `--no-ductly` / `--ductly`, `DUCTLY_*` settings.
+- Flask integration (`pip install "ductly[flask]"`, extension
+  `ductly.flask.Ductly`): `flask run` and `app.run()` serve the app on a
+  public URL. The tunnel goes to the bound address, is opened by the
+  reloader's outer process so it survives reloads, and its host is added to
+  `TRUSTED_HOSTS` when set. `ductly.flask.public_url()`, browser sign-in on
+  first use, `DUCTLY_*` config keys with environment fallback.
 - The full Ductly CLI as the `ductly` command (and `python -m ductly`): the
   native binary bundled in the wheel. `DUCTLY_BINARY` overrides it.
 - Native asyncio: `ductly.aconnect(port)` (awaitable or `async with`) returns
