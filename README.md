@@ -331,14 +331,20 @@ checking packaging, but it can't open tunnels and is never published.
 ## Releasing
 
 Releases are built and published by the Ductly monorepo, which owns the
-native parts:
+native parts. The version is set by the monorepo's release tag alone, so no
+commit bumps it:
 
-1. Bump `__version__` in `src/ductly/_version.py` and update `CHANGELOG.md`.
-2. Commit, then tag the commit with `v<version>` (for example `v0.2.0`) and
-   push the tag.
-3. In the monorepo, tag `ductly-v<version>`. Its SDK workflow builds the
-   platform wheels from this repository's `v<version>` tag, checks the
-   version, runs the end-to-end tests and publishes to PyPI.
+1. In the monorepo, tag `ductly-v<version>` (for example `ductly-v0.2.0`).
+   Its SDK workflow builds the platform wheels from this repository's
+   `v<version>` tag if there is one, else from `main`, stamps `<version>` into
+   them (`ductly.__version__` included), runs the end-to-end tests and
+   publishes to PyPI.
+2. To ship a particular commit of this repository rather than `main`, tag it
+   `v<version>` first.
+
+`src/ductly/_version.py` stays at a development version: it is what a source
+checkout reports, never what is released. Update `CHANGELOG.md` as changes
+land.
 
 ## License
 
