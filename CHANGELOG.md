@@ -16,6 +16,10 @@ All notable changes to this project are documented here. The format follows
   the browser on first use. `--no-ductly` / `--ductly`, `DUCTLY_*` settings.
 - The full Ductly CLI as the `ductly` command (and `python -m ductly`): the
   native binary bundled in the wheel. `DUCTLY_BINARY` overrides it.
+- Native asyncio: `ductly.aconnect(port)` (awaitable or `async with`) returns
+  an `AsyncTunnel` whose open, wait and close run on the running loop
+  (asyncio or uvloop) without blocking it, for FastAPI, Starlette and other
+  ASGI apps under uvicorn. Async `on_event` handlers, and `ductly.alogin()`.
 - Releases are platform wheels (CPython 3.10+ on Linux, macOS and Windows)
   built by the Ductly monorepo; no sdist.
 - Sign-in shared with the CLI: `ductly auth login [--with-key]`, or
