@@ -14,6 +14,13 @@ All notable changes to this project are documented here. The format follows
   `runserver` serves the app on a public URL, survives autoreloads, trusts the
   public host in `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS`, and signs in through
   the browser on first use. `--no-ductly` / `--ductly`, `DUCTLY_*` settings.
+- FastAPI integration (`pip install "ductly[fastapi]"`): `python -m ductly.fastapi
+  dev|run ...` and `python -m ductly.fastapi uvicorn ...` run the FastAPI CLI
+  or uvicorn and serve the app on a public URL. The tunnel goes to the bound
+  port, is opened by the reload/workers supervisor so it survives reloads,
+  and its URL is available to the app as `ductly.fastapi.public_url()`.
+  Signs in through the browser on first use; `--no-ductly` / `--ductly` and
+  `DUCTLY_*` environment variables.
 - The full Ductly CLI as the `ductly` command (and `python -m ductly`): the
   native binary bundled in the wheel. `DUCTLY_BINARY` overrides it.
 - Native asyncio: `ductly.aconnect(port)` (awaitable or `async with`) returns

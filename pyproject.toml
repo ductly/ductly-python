@@ -11,12 +11,13 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Ductly" }]
-keywords = ["ductly", "sdk", "tunnel", "localhost", "django", "webhooks"]
+keywords = ["ductly", "sdk", "tunnel", "localhost", "django", "fastapi", "webhooks"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Framework :: Django",
     "Framework :: Django :: 4.2",
     "Framework :: Django :: 5.2",
+    "Framework :: FastAPI",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -42,6 +43,7 @@ ductly = "ductly.cli:main"
 # One install target per framework integration: `pip install "ductly[django]"`.
 [project.optional-dependencies]
 django = ["django>=4.2"]
+fastapi = ["fastapi>=0.110", "fastapi-cli>=0.0.5", "uvicorn>=0.29"]
 
 [project.urls]
 Homepage = "https://github.com/ductly/ductly-python"
@@ -57,6 +59,9 @@ dev = [
     "ruff>=0.6",
     "django>=4.2",
     "django-stubs>=5.0",
+    "fastapi>=0.110",
+    "fastapi-cli>=0.0.5",
+    "uvicorn>=0.29",
 ]
 
 [tool.hatch.version]
