@@ -176,9 +176,7 @@ def test_tunnel_failure_still_serves_locally(
     assert "connection limit reached" in capsys.readouterr().err
 
 
-def test_not_signed_in_without_a_terminal(
-    core: State, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_not_signed_in_without_a_terminal(core: State, capsys: pytest.CaptureFixture[str]) -> None:
     core.signed_in = False
     run_under_uvicorn(make_app(), port=8133, reload=True)
     assert not core.opened and not core.logins

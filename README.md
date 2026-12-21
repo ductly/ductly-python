@@ -7,14 +7,15 @@ testing and demos work against your laptop, with no separate CLI to run.
 Every framework integration is an extra of the `ductly` package, with its own
 install target:
 
-| Framework | Install                         | Status    |
-|-----------|---------------------------------|-----------|
-| Django    | `pip install "ductly[django]"`  | available |
-| FastAPI   | `pip install "ductly[fastapi]"` | available |
-| Other ASGI | `pip install ductly`           | use `ductly.aconnect()` in the lifespan |
-| Any other | `pip install ductly`            | use `ductly.connect()` |
+| Framework  | Install                         | Status    |
+|------------|---------------------------------|-----------|
+| Django     | `pip install "ductly[django]"`  | available |
+| Flask      | `pip install "ductly[flask]"`   | available |
+| FastAPI    | `pip install "ductly[fastapi]"` | available (also any Starlette app) |
+| Other ASGI | `pip install ductly`            | use `ductly.aconnect()` in the lifespan |
+| Any other  | `pip install ductly`            | use `ductly.connect()` |
 
-More frameworks (Flask, ...) will follow as their own extras.
+More frameworks will follow as their own extras.
 
 Every install also includes the full [Ductly CLI](https://app.ductly.io/docs/cli)
 as the `ductly` command, so `pip install ductly` is all you need on Windows too:
@@ -77,58 +78,128 @@ All optional. Each falls back to the environment variable of the same name.
 | `DUCTLY_API_KEY` | | Portal API key. Default: `DUCTLY_API_KEY`, then the saved sign-in. |
 | `DUCTLY_PORTAL_URL`, `DUCTLY_CONDUIT`, `DUCTLY_CACERT`, `DUCTLY_SERVER_NAME` | | Self-hosted Ductly only. `DUCTLY_DOMAIN` in the environment sets the first two from one apex domain. |
 
+## Flask
+
+```bash
+pip install "ductly[flask]"
+```
+
+Register the extension:
+
+```python
+from flask import Flask
+from ductly.flask import Ductly
+
+app = Flask(__name__)
+Ductly(app)  # or, in an app factory: ductly = Ductly(); ductly.init_app(app)
+```
+
+Then run the development server as usual, with `flask run` or `app.run()`:
+
+```console
+$ flask --app main run --debug
+Opening a Ductly tunnel…
+Ductly: serving https://quiet-river.via.ductly.io  (permanent URL → http://127.0.0.1:5000)
+ * Serving Flask app 'main'
+ * Debug mode: on
+...
+```
+
+- The URL is your account's **permanent URL**, the same on every run.
+- The tunnel goes to the address the server binds (`--host`, `--port`). When
+  it binds every interface (`0.0.0.0`), it goes to the loopback address.
+- The tunnel is opened by the reloader's outer process, so it **survives code
+  reloads**.
+- If you set `TRUSTED_HOSTS` (Flask 3.1+), the public hostname is added to it
+  in the development server's processes only. Nothing is written to your
+  config. Flask accepts any host when `TRUSTED_HOSTS` is unset.
+- Your app can read the URL with `ductly.flask.public_url()` (or
+  `public_host()`), for example to register webhooks.
+- Only the development server opens a tunnel. Under gunicorn, uWSGI or any
+  other production server the extension does nothing.
+- If the tunnel can't be opened, the server says why and keeps serving
+  locally.
+- The first time, at a terminal, you are signed in through the browser.
+  Elsewhere, sign in once (see [Signing in](#signing-in)).
+
+### Config
+
+All optional. Each falls back to the environment variable of the same name.
+
+| Key | Default | |
+|---|---|---|
+| `DUCTLY_ENABLED` | `True` | Open the tunnel whenever the development server starts. `DUCTLY_ENABLED=0 flask run` skips it for one run. |
+| `DUCTLY_HOSTNAME` | | A reserved hostname to serve instead of your permanent URL. |
+| `DUCTLY_TEMPORARY` | `False` | Serve a fresh temporary URL on every run. |
+| `DUCTLY_API_KEY` | | Portal API key. Default: `DUCTLY_API_KEY`, then the saved sign-in. |
+| `DUCTLY_PORTAL_URL`, `DUCTLY_CONDUIT`, `DUCTLY_CACERT`, `DUCTLY_SERVER_NAME` | | Self-hosted Ductly only. `DUCTLY_DOMAIN` in the environment sets the first two from one apex domain. |
+
 ## FastAPI
 
 ```bash
 pip install "ductly[fastapi]"
 ```
 
-Put `python -m ductly.fastapi` in front of the command you already use. Every
-argument after it goes to the FastAPI CLI (or uvicorn) unchanged:
+Add one line to your app:
+
+```python
+from fastapi import FastAPI
+from ductly.fastapi import Ductly
+
+app = FastAPI()
+Ductly(app)
+```
+
+Then run it as usual, with the FastAPI CLI or uvicorn:
 
 ```console
-$ python -m ductly.fastapi dev main.py
-   FastAPI   Starting development server 🚀
+$ fastapi dev main.py
 ...
 Opening a Ductly tunnel…
 Ductly: serving https://quiet-river.via.ductly.io  (permanent URL → http://127.0.0.1:8000)
-INFO:     Will watch for changes in these directories: [...]
-INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ...
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
-| Instead of | Run |
-|---|---|
-| `fastapi dev main.py` | `python -m ductly.fastapi dev main.py` |
-| `fastapi run main.py` | `python -m ductly.fastapi run main.py` |
-| `uvicorn main:app --reload` | `python -m ductly.fastapi uvicorn main:app --reload` |
-
 - The URL is your account's **permanent URL**, the same on every run.
-- The tunnel goes to the port the server actually binds (`--host`, `--port`).
-  When it binds every interface (`0.0.0.0`, as `fastapi run` does), it goes
-  to the loopback address.
-- The tunnel is opened by the process that supervises `--reload` and
-  `--workers`, so it **survives code reloads** and serves every worker.
-- Your app can read the URL with `ductly.fastapi.public_url()` (or
-  `public_host()`), in every server process, for example to register
-  webhooks. If you use Starlette's `TrustedHostMiddleware`, add
-  `ductly.fastapi.public_host()` to its `allowed_hosts`.
-- If the tunnel can't be opened, it says why and the server keeps serving
+- The tunnel goes to the address the server binds (`--host`, `--port`). When
+  it binds every interface (`0.0.0.0`), it goes to the loopback address.
+- **Development only.** The tunnel opens on its own under `fastapi dev` and
+  `uvicorn --reload`. Under `fastapi run`, plain `uvicorn`, gunicorn or any
+  other server the same app opens none, unless you pass `enabled=True` or set
+  `DUCTLY_ENABLED=1`.
+- **Reloads.** Under `fastapi dev` the tunnel is opened once, by the process
+  that watches for changes, so it survives code reloads. Under
+  `uvicorn --reload` it is reopened on the same URL after each reload, which
+  takes about a second.
+- The tunnel is up before your app's own startup code runs. Read the URL with
+  `ductly.fastapi.public_url()` (or `public_host()`), for example in your
+  lifespan to register webhooks.
+- If the app uses Starlette's `TrustedHostMiddleware`, the public hostname is
+  added to its allowed hosts, in the development server only.
+- If the tunnel can't be opened, the server says why and keeps serving
   locally.
 - The first time, at a terminal, you are signed in through the browser.
   Elsewhere, sign in once (see [Signing in](#signing-in)).
+- It works the same with any Starlette app.
 
-### Configuration
+### Options
 
-All optional, from the environment:
+Keyword arguments of `Ductly(app, ...)`, all optional. Each falls back to the
+environment variable of the same name, upper case, with `DUCTLY_` in front.
+For example, `DUCTLY_ENABLED=0 fastapi dev` skips the tunnel for one run.
 
-| Variable | Default | |
+| Option | Default | |
 |---|---|---|
-| `DUCTLY_ENABLED` | `true` | Open the tunnel on every run. With `false`, pass `--ductly` to open it for one run. `--no-ductly` skips it for one run either way. |
-| `DUCTLY_HOSTNAME` | | A reserved hostname to serve instead of your permanent URL. |
-| `DUCTLY_TEMPORARY` | `false` | Serve a fresh temporary URL on every run. |
-| `DUCTLY_API_KEY` | | Portal API key. Default: the saved sign-in. |
-| `DUCTLY_PORTAL_URL`, `DUCTLY_CONDUIT`, `DUCTLY_CACERT`, `DUCTLY_SERVER_NAME` | | Self-hosted Ductly only. `DUCTLY_DOMAIN` sets the first two from one apex domain. |
+| `enabled` | development only | `True` to open the tunnel under any server, `False` for never. |
+| `port` | the server's | The port to serve. Needed only for servers other than uvicorn. |
+| `hostname` | | A reserved hostname to serve instead of your permanent URL. |
+| `temporary` | `False` | Serve a fresh temporary URL on every run. |
+| `api_key` | | Portal API key. Default: `DUCTLY_API_KEY`, then the saved sign-in. |
+
+For a self-hosted Ductly, set `DUCTLY_PORTAL_URL`, `DUCTLY_CONDUIT`,
+`DUCTLY_CACERT` and `DUCTLY_SERVER_NAME` (or `DUCTLY_DOMAIN`) in the
+environment.
 
 ## Any Python server
 
@@ -155,9 +226,9 @@ From a shell, use the bundled CLI: `ductly http 8000`.
 
 `ductly.aconnect()` is the native asyncio twin of `connect()`: opening, waiting
 and closing are awaitables on the running loop (asyncio or uvloop), so nothing
-blocks the event loop. To open the tunnel from inside your app instead of
-with [`python -m ductly.fastapi`](#fastapi), or for another ASGI framework, open
-it from the app's lifespan:
+blocks the event loop. For FastAPI and Starlette, [`Ductly(app)`](#fastapi)
+does this for you. To manage the tunnel yourself, or for another ASGI
+framework, open it from the app's lifespan:
 
 ```python
 from contextlib import asynccontextmanager

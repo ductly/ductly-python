@@ -248,8 +248,8 @@ def _uvicorn_server() -> _Server | None:
     coro = task.get_coro() if task is not None else None
     frame = getattr(coro, "cr_frame", None)
     owner = frame.f_locals.get("self") if frame is not None else None
-    config = getattr(owner, "config", None)
-    if type(config).__module__ != "uvicorn.config":
+    config: Any = getattr(owner, "config", None)
+    if config is None or type(config).__module__ != "uvicorn.config":
         return None
     return _Server(
         host=str(config.host or "127.0.0.1"),
@@ -343,9 +343,12 @@ def _trust_public_host(app: Starlette, host: str) -> None:
     layer: Any = app.middleware_stack
     while layer is not None and id(layer) not in seen:
         seen.add(id(layer))
-        if isinstance(layer, TrustedHostMiddleware) and not layer.allow_any:
-            if host not in layer.allowed_hosts:
-                layer.allowed_hosts = [*layer.allowed_hosts, host]
+        if (
+            isinstance(layer, TrustedHostMiddleware)
+            and not layer.allow_any
+            and host not in layer.allowed_hosts
+        ):
+            layer.allowed_hosts = [*layer.allowed_hosts, host]
         layer = getattr(layer, "app", None)
 
 

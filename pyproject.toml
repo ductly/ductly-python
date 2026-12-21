@@ -11,13 +11,14 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Ductly" }]
-keywords = ["ductly", "sdk", "tunnel", "localhost", "django", "fastapi", "webhooks"]
+keywords = ["ductly", "sdk", "tunnel", "localhost", "django", "fastapi", "flask", "webhooks"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Framework :: Django",
     "Framework :: Django :: 4.2",
     "Framework :: Django :: 5.2",
     "Framework :: FastAPI",
+    "Framework :: Flask",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -44,6 +45,7 @@ ductly = "ductly.cli:main"
 [project.optional-dependencies]
 django = ["django>=4.2"]
 fastapi = ["fastapi>=0.110"]
+flask = ["flask>=2.3"]
 
 [project.urls]
 Homepage = "https://github.com/ductly/ductly-python"
@@ -63,6 +65,7 @@ dev = [
     "fastapi-cli>=0.0.5",
     "uvicorn>=0.29",
     "httpx2>=2",
+    "flask>=2.3",
 ]
 
 [tool.hatch.version]
