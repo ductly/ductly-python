@@ -82,9 +82,9 @@ def test_a_failing_handler_does_not_stop_events(core: State) -> None:
 
 
 def test_core_errors_propagate(core: State) -> None:
-    import ductly_core
+    from ductly import _native
 
-    core.open_error = ductly_core.AuthRequiredError("sign in first")
+    core.open_error = _native.AuthRequiredError("sign in first")
     with pytest.raises(ductly.AuthRequiredError) as info:
         ductly.connect(8000)
     assert info.value.kind == "auth_required"
@@ -104,33 +104,40 @@ def test_login_prints_url_and_saves(core: State, capsys: pytest.CaptureFixture[s
 def test_cli_runs_the_bundled_binary(
     core: State, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.delenv("DUCTLY_BINARY", raising=False)
-    from ductly.cli import main
+    from ductly import cli
 
+    monkeypatch.delenv("DUCTLY_BINARY", raising=False)
+    monkeypatch.setattr(cli, "BIN_DIR", tmp_path)
     script = tmp_path / "ductly"
     script.write_text('#!/bin/sh\necho "$@" > "$(dirname "$0")/args"\nexit 3\n')
-    script.chmod(0o755)
-    core.cli_path = str(script)
-    assert main(["http", "8000", "--hostname", "x.example"]) == 3
+    script.chmod(0o644)  # the exec bit is restored on use
+    assert cli.main(["http", "8000", "--hostname", "x.example"]) == 3
     assert (tmp_path / "args").read_text() == "http 8000 --hostname x.example\n"
 
 
 def test_cli_binary_override(core: State, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from ductly import cli
     from ductly.cli import binary_path
 
     monkeypatch.delenv("DUCTLY_BINARY", raising=False)
-    core.cli_path = "/bundled/ductly"
-    assert binary_path() == "/bundled/ductly"
+    monkeypatch.setattr(cli, "BIN_DIR", tmp_path)
+    (tmp_path / cli._EXE).write_text("")
+    assert binary_path() == str(tmp_path / cli._EXE)
     monkeypatch.setenv("DUCTLY_BINARY", str(tmp_path / "mine"))
     assert binary_path() == str(tmp_path / "mine")
 
 
 def test_cli_without_a_bundled_binary(
-    core: State, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    core: State,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
 ) -> None:
+    from ductly import cli
     from ductly.cli import main
 
     monkeypatch.delenv("DUCTLY_BINARY", raising=False)
+    monkeypatch.setattr(cli, "BIN_DIR", tmp_path)
     assert main(["--version"]) == 127
     assert "no bundled Ductly CLI" in capsys.readouterr().err
 
@@ -140,8 +147,7 @@ def test_console_script_execs(core: State, monkeypatch: pytest.MonkeyPatch) -> N
 
     from ductly import cli
 
-    monkeypatch.delenv("DUCTLY_BINARY", raising=False)
-    core.cli_path = "/bundled/ductly"
+    monkeypatch.setenv("DUCTLY_BINARY", "/bundled/ductly")
     calls: list[tuple[str, list[str]]] = []
     monkeypatch.setattr(os, "execv", lambda path, args: calls.append((path, args)))
     monkeypatch.setattr("sys.argv", ["ductly", "auth", "login"])

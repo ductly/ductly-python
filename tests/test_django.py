@@ -103,9 +103,9 @@ def test_settings_reach_the_core(core: State, served: list[dict[str, Any]]) -> N
 
 
 def test_tunnel_failure_still_serves_locally(core: State, served: list[dict[str, Any]]) -> None:
-    import ductly_core
+    from ductly import _native
 
-    core.open_error = ductly_core.ConcurrentLimitError("connection limit reached")
+    core.open_error = _native.ConcurrentLimitError("connection limit reached")
     _, err = runserver("8130")
     assert served
     assert "connection limit reached" in err

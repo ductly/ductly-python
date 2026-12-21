@@ -29,12 +29,13 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
-# The native core (closed source, binary wheels) built from the private
-# Ductly monorepo. Pin to its minor version: its Python surface is the
-# contract between the two repositories.
-dependencies = ["ductly-core>=0.1.0,<0.2"]
+# No dependencies: the release wheels on PyPI also carry the native core
+# (ductly._native, closed source) and the ductly CLI, and are built from this
+# repository's source by the private Ductly monorepo (see "Releasing" in
+# README.md). This [project] table is their metadata.
+dependencies = []
 
-# The full Ductly CLI, bundled in the ductly-core wheel (see ductly/cli.py).
+# The full Ductly CLI, bundled in the release wheels (see ductly/cli.py).
 [project.scripts]
 ductly = "ductly.cli:main"
 
@@ -64,6 +65,8 @@ path = "src/ductly/_version.py"
 [tool.hatch.build.targets.sdist]
 include = ["src/ductly", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
 
+# Local development builds only: a hatchling wheel has no native core, so it
+# is never published (the release wheels are built with maturin, see README).
 [tool.hatch.build.targets.wheel]
 packages = ["src/ductly"]
 
@@ -83,11 +86,6 @@ skip_covered = true
 python_version = "3.10"
 strict = true
 files = ["src", "tests"]
-
-[[tool.mypy.overrides]]
-# Until the ductly-core wheel (which ships its own type stubs) is installed.
-module = ["ductly_core"]
-ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 100

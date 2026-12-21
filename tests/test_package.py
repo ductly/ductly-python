@@ -8,7 +8,7 @@ def test_version_is_pep440() -> None:
 
 
 def test_errors_are_the_core_classes() -> None:
-    import ductly_core
+    from ductly import _native
 
-    assert ductly.DuctlyError is ductly_core.DuctlyError
+    assert ductly.DuctlyError is _native.DuctlyError
     assert issubclass(ductly.AuthRequiredError, ductly.DuctlyError)

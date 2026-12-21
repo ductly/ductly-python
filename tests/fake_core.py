@@ -1,8 +1,8 @@
-"""An in-memory stand-in for the native ``ductly_core`` module.
+"""An in-memory stand-in for the native ``ductly._native`` module.
 
 The real core is a closed-source binary wheel; these tests exercise the
 Python layer against this fake, which records calls and replays scripted
-events. Its surface must match ``ductly_core.pyi`` in the core's repository.
+events. Its surface must match ``src/ductly/_native.pyi``.
 """
 
 from __future__ import annotations
@@ -56,7 +56,6 @@ class State:
     tunnels: list[Tunnel] = field(default_factory=list)
     saved_keys: list[tuple[str, str | None]] = field(default_factory=list)
     logins: list[str | None] = field(default_factory=list)
-    cli_path: str | None = None
 
 
 state = State()
@@ -134,7 +133,3 @@ def save_api_key(api_key: str, portal_url: str | None = None) -> str:
 
 def signed_in(api_key: str | None = None) -> bool:
     return bool(api_key) or state.signed_in
-
-
-def cli_path() -> str | None:
-    return state.cli_path

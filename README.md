@@ -112,8 +112,8 @@ From Python: `ductly.login()` and `ductly.login_with_key(key)`.
 
 ## Supported platforms
 
-The tunnel client is native code from the `ductly-core` package, installed
-automatically as a binary wheel for CPython 3.10+ on:
+The tunnel client is native code, so `ductly` ships as binary wheels for
+CPython 3.10+ on:
 
 - Linux x86_64 and aarch64 (glibc, manylinux2014)
 - macOS x86_64 and arm64
@@ -125,27 +125,25 @@ polling.
 
 ## The `ductly` command
 
-The CLI is a native binary that ships inside the platform's `ductly-core`
-wheel; the `ductly` command (and `python -m ductly`) runs it with your
-arguments. Set `DUCTLY_BINARY` to run a different `ductly` binary instead.
-New CLI releases arrive with new `ductly-core` releases; pip leaves an
-installed dependency alone on `pip install -U ductly`, so upgrade both:
-
-```bash
-pip install -U ductly ductly-core
-```
-
-If you also installed the CLI another way (the install script, Homebrew),
-whichever `ductly` comes first on your `PATH` wins.
+The CLI is a native binary inside the wheel; the `ductly` command (and
+`python -m ductly`) runs it with your arguments. Set `DUCTLY_BINARY` to run a
+different `ductly` binary instead. `pip install -U ductly` upgrades the SDK
+and the CLI together. If you also installed the CLI another way (the install
+script, Homebrew), whichever `ductly` comes first on your `PATH` wins.
 
 ## How it fits together
 
-This repository is the public part of the SDK: the Python API and the framework
-integrations. The tunnel client itself (portal provisioning, the post-quantum
-TLS and end-to-end encryption, multiplexing and reconnects) is the
-closed-source `ductly-core` package, written in Rust and imported here as
-`ductly_core`, which also carries the CLI binary. Tests in this repository run against an in-memory fake of it
-(`tests/fake_core.py`), which must match its surface.
+This repository is the public part of the SDK: the Python API, the framework
+integrations and the package metadata. The tunnel client itself (portal
+provisioning, the post-quantum TLS and end-to-end encryption, multiplexing and
+reconnects) is the closed-source native module `ductly._native`, written in
+Rust, whose interface is declared in `src/ductly/_native.pyi`. The PyPI wheels
+are built from this repository's source together with that module and the
+CLI binary, by the private Ductly monorepo.
+
+A checkout of this repository therefore has no native core: the tests run
+against an in-memory fake of it (`tests/fake_core.py`), which must match
+`_native.pyi`.
 
 ## Development
 
@@ -157,19 +155,26 @@ uv run pytest                # run tests
 uv run ruff check .          # lint
 uv run ruff format .         # format
 uv run mypy                  # type-check
-uv build                     # build sdist and wheel into dist/
 ```
+
+`uv build` makes a pure-Python wheel without the native core: useful for
+checking packaging, but it can't open tunnels and is never published.
 
 ## Releasing
 
-1. Bump `__version__` in `src/ductly/_version.py` and update `CHANGELOG.md`.
-2. Commit, then tag the commit with `v<version>` (for example `v0.1.0`) and push the tag.
-3. The `Release` workflow builds the distributions, checks that the tag matches the
-   package version, and publishes to PyPI using trusted publishing.
+Releases are built and published by the Ductly monorepo, which owns the
+native parts:
 
-A release must not depend on a `ductly-core` version that isn't on PyPI yet.
+1. Bump `__version__` in `src/ductly/_version.py` and update `CHANGELOG.md`.
+2. Commit, then tag the commit with `v<version>` (for example `v0.2.0`) and
+   push the tag.
+3. In the monorepo, tag `ductly-v<version>`. Its SDK workflow builds the
+   platform wheels from this repository's `v<version>` tag, checks the
+   version, runs the end-to-end tests and publishes to PyPI.
 
 ## License
 
-Released under the [MIT License](LICENSE). The `ductly-core` dependency is
-distributed under its own proprietary license.
+The Python source in this repository is released under the
+[MIT License](LICENSE). The native components in the published wheels (the
+`ductly._native` module and the bundled `ductly` CLI) are proprietary; the
+wheels include their license as `LICENSE-NATIVE`.

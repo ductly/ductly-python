@@ -1,38 +1,57 @@
-"""The ``ductly`` command: runs the Ductly CLI bundled with ductly-core.
+"""The ``ductly`` command: runs the Ductly CLI bundled in the wheel.
 
 ``pip install ductly`` gives both this SDK and the full Ductly CLI (``ductly
 http 3000``, ``ductly files ./dist``, ``ductly -- npm run dev``, ``ductly auth
-login``...). The CLI is a native binary shipped inside the platform-specific
-``ductly-core`` wheel; this module only finds it and hands over.
+login``...). The CLI is a native binary that release wheels carry at
+``ductly/bin/ductly`` (``ductly.exe`` on Windows); this module only finds it
+and hands over.
 """
 
 from __future__ import annotations
 
 import os
+import stat
 import subprocess
 import sys
-
-from ductly._core import core
+from pathlib import Path
 
 __all__ = ["binary_path", "main"]
+
+BIN_DIR = Path(__file__).parent / "bin"
+_EXE = "ductly.exe" if sys.platform == "win32" else "ductly"
+
+
+def _bundled() -> str | None:
+    path = BIN_DIR / _EXE
+    if not path.is_file():
+        return None
+    if sys.platform != "win32":
+        mode = path.stat().st_mode
+        if not mode & stat.S_IXUSR:
+            # Some installers drop the executable bits of package data.
+            try:
+                path.chmod(mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+            except OSError:
+                return None
+    return str(path)
 
 
 def binary_path() -> str:
     """Path of the Ductly CLI binary this package runs.
 
     ``DUCTLY_BINARY`` overrides it; otherwise it is the binary bundled in the
-    installed ``ductly-core`` wheel.
+    installed wheel.
 
     Raises:
         FileNotFoundError: if neither is available.
     """
     if override := os.environ.get("DUCTLY_BINARY"):
         return override
-    if bundled := core.cli_path():
+    if bundled := _bundled():
         return bundled
     raise FileNotFoundError(
-        "this ductly-core build has no bundled Ductly CLI (local builds don't). "
-        "Install a release wheel (pip install --force-reinstall ductly-core), "
+        "this ductly install has no bundled Ductly CLI (source checkouts don't). "
+        "Install a release wheel (pip install --force-reinstall ductly), "
         "set DUCTLY_BINARY to a ductly binary, or install the CLI with "
         "`curl -fsSL https://ductly.io/install | sh`."
     )

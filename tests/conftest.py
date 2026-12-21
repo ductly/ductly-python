@@ -7,8 +7,8 @@ import pytest
 
 from tests import fake_core
 
-# Install the fake before anything imports ductly (which imports ductly_core).
-sys.modules["ductly_core"] = fake_core
+# Install the fake before anything imports ductly (which imports ductly._native).
+sys.modules["ductly._native"] = fake_core
 
 
 @pytest.fixture(autouse=True)
