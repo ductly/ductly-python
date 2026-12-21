@@ -28,6 +28,8 @@ ductly -- npm run dev         # start a dev server and share it
 
 Requires Python 3.10 or newer and a free Ductly account.
 
+Full documentation: <https://ductly-python.readthedocs.io>.
+
 ## Django
 
 ```bash
@@ -314,6 +316,13 @@ uv run pytest                # run tests
 uv run ruff check .          # lint
 uv run ruff format .         # format
 uv run mypy                  # type-check
+```
+
+To build the documentation (Sphinx, in `docs/`) into `docs/_build/html`:
+
+```bash
+uv sync --group docs
+uv run sphinx-build -W -b html docs docs/_build/html
 ```
 
 `uv build` makes a pure-Python wheel without the native core: useful for

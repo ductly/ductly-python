@@ -50,6 +50,7 @@ flask = ["flask>=2.3"]
 [project.urls]
 Homepage = "https://github.com/ductly/ductly-python"
 Repository = "https://github.com/ductly/ductly-python"
+Documentation = "https://ductly-python.readthedocs.io"
 Issues = "https://github.com/ductly/ductly-python/issues"
 Changelog = "https://github.com/ductly/ductly-python/blob/main/CHANGELOG.md"
 
@@ -65,6 +66,16 @@ dev = [
     "fastapi-cli>=0.0.5",
     "uvicorn>=0.29",
     "httpx2>=2",
+    "flask>=2.3",
+]
+# The documentation site (docs/, built by ReadTheDocs; see .readthedocs.yaml).
+docs = [
+    "sphinx>=8",
+    "furo>=2024.8.6",
+    "myst-parser>=4",
+    "sphinx-copybutton>=0.5",
+    "django>=4.2",
+    "fastapi>=0.110",
     "flask>=2.3",
 ]
 
