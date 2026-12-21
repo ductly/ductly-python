@@ -10,10 +10,11 @@ install target:
 | Framework | Install                       | Status    |
 |-----------|-------------------------------|-----------|
 | Django    | `pip install "ductly[django]"` | available |
+| Flask     | `pip install "ductly[flask]"`  | available |
 | FastAPI / ASGI | `pip install ductly`     | use `ductly.aconnect()` in the lifespan |
 | Any other | `pip install ductly`          | use `ductly.connect()` |
 
-More frameworks (Flask, a FastAPI/Uvicorn extra, ...) will follow as their own extras.
+More frameworks (a FastAPI/Uvicorn extra, ...) will follow as their own extras.
 
 Every install also includes the full [Ductly CLI](https://app.ductly.io/docs/cli)
 as the `ductly` command, so `pip install ductly` is all you need on Windows too:
@@ -71,6 +72,62 @@ All optional. Each falls back to the environment variable of the same name.
 | Setting | Default | |
 |---|---|---|
 | `DUCTLY_ENABLED` | `True` | Open the tunnel on every `runserver`. With `False`, pass `runserver --ductly` to open it for one run. `--no-ductly` skips it for one run either way. |
+| `DUCTLY_HOSTNAME` | | A reserved hostname to serve instead of your permanent URL. |
+| `DUCTLY_TEMPORARY` | `False` | Serve a fresh temporary URL on every run. |
+| `DUCTLY_API_KEY` | | Portal API key. Default: `DUCTLY_API_KEY`, then the saved sign-in. |
+| `DUCTLY_PORTAL_URL`, `DUCTLY_CONDUIT`, `DUCTLY_CACERT`, `DUCTLY_SERVER_NAME` | | Self-hosted Ductly only. `DUCTLY_DOMAIN` in the environment sets the first two from one apex domain. |
+
+## Flask
+
+```bash
+pip install "ductly[flask]"
+```
+
+Register the extension:
+
+```python
+from flask import Flask
+from ductly.flask import Ductly
+
+app = Flask(__name__)
+Ductly(app)  # or, in an app factory: ductly = Ductly(); ductly.init_app(app)
+```
+
+Then run the development server as usual, with `flask run` or `app.run()`:
+
+```console
+$ flask --app main run --debug
+Opening a Ductly tunnel…
+Ductly: serving https://quiet-river.via.ductly.io  (permanent URL → http://127.0.0.1:5000)
+ * Serving Flask app 'main'
+ * Debug mode: on
+...
+```
+
+- The URL is your account's **permanent URL**, the same on every run.
+- The tunnel goes to the address the server binds (`--host`, `--port`). When
+  it binds every interface (`0.0.0.0`), it goes to the loopback address.
+- The tunnel is opened by the reloader's outer process, so it **survives code
+  reloads**.
+- If you set `TRUSTED_HOSTS` (Flask 3.1+), the public hostname is added to it
+  in the development server's processes only. Nothing is written to your
+  config. Flask accepts any host when `TRUSTED_HOSTS` is unset.
+- Your app can read the URL with `ductly.flask.public_url()` (or
+  `public_host()`), for example to register webhooks.
+- Only the development server opens a tunnel. Under gunicorn, uWSGI or any
+  other production server the extension does nothing.
+- If the tunnel can't be opened, the server says why and keeps serving
+  locally.
+- The first time, at a terminal, you are signed in through the browser.
+  Elsewhere, sign in once (see [Signing in](#signing-in)).
+
+### Config
+
+All optional. Each falls back to the environment variable of the same name.
+
+| Key | Default | |
+|---|---|---|
+| `DUCTLY_ENABLED` | `True` | Open the tunnel whenever the development server starts. `DUCTLY_ENABLED=0 flask run` skips it for one run. |
 | `DUCTLY_HOSTNAME` | | A reserved hostname to serve instead of your permanent URL. |
 | `DUCTLY_TEMPORARY` | `False` | Serve a fresh temporary URL on every run. |
 | `DUCTLY_API_KEY` | | Portal API key. Default: `DUCTLY_API_KEY`, then the saved sign-in. |
