@@ -20,6 +20,14 @@ All notable changes to this project are documented here. The format follows
   reloader's outer process so it survives reloads, and its host is added to
   `TRUSTED_HOSTS` when set. `ductly.flask.public_url()`, browser sign-in on
   first use, `DUCTLY_*` config keys with environment fallback.
+- FastAPI integration (`pip install "ductly[fastapi]"`): `Ductly(app)` serves
+  the app on a public URL under the usual `fastapi dev` or
+  `uvicorn --reload`, opening on its own in development only. Under
+  `fastapi dev` the tunnel is opened once and survives reloads. The tunnel
+  is up before the app's startup code (`ductly.fastapi.public_url()`), its
+  host joins `TrustedHostMiddleware`, and you are signed in through the
+  browser on first use. Options as keyword arguments, falling back to
+  `DUCTLY_*` environment variables. Works with any Starlette app.
 - The full Ductly CLI as the `ductly` command (and `python -m ductly`): the
   native binary bundled in the wheel. `DUCTLY_BINARY` overrides it.
 - Native asyncio: `ductly.aconnect(port)` (awaitable or `async with`) returns
