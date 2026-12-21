@@ -89,8 +89,8 @@ tunnel = ductly.connect(8000, on_event=on_event)
 | `reconnecting` | The connection dropped; reconnecting. |
 | `reconnected` | Back online after a drop. |
 | `moved` | Moved to a new conduit, without downtime. |
-| `notice` | Something worth knowing, such as a temporary URL in place of the permanent one. |
-| `warning` | Something went wrong, but the tunnel is still up. |
+| `notice` | Something worth knowing, such as a temporary URL in place of the permanent one, or a conduit restart the tunnel is moving away from. |
+| `warning` | Something went wrong, such as a failed reconnect attempt, but the tunnel hasn't given up. |
 | `error` | The tunnel gave up. See {attr}`Tunnel.error <ductly.Tunnel.error>`. |
 | `closed` | The tunnel closed. |
 
@@ -98,10 +98,15 @@ Without `on_event`, events go to the `ductly` logger: `warning`,
 `reconnecting` and `error` at their own levels, the rest at `INFO`. An
 exception raised by your handler is logged and doesn't stop the tunnel.
 
+(tunnels:reconnects)=
 ## Reconnects
 
-A dropped connection is retried forever by default. To give up after a number
-of attempts, pass `reconnect_attempts`:
+A dropped connection is retried, with backoff, forever by default; each
+failed attempt emits a `warning` event. The tunnel gives up at once, whatever
+`reconnect_attempts` says, when retrying can't help: the account or hostname
+is blocked, the API key is rejected or missing, or the options are unusable.
+
+To give up after a number of attempts, pass `reconnect_attempts`:
 
 ```python
 tunnel = ductly.connect(8000, reconnect_attempts=5)

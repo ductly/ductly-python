@@ -15,8 +15,7 @@ config key doesn't set it.
 
 How each integration reads them: {doc}`django`, {doc}`flask`,
 {doc}`fastapi`. {func}`ductly.connect` and {func}`ductly.aconnect` read only
-`DUCTLY_API_KEY` (and the self-hosted variables below); pass the rest as
-arguments.
+`DUCTLY_API_KEY` and `DUCTLY_DOMAIN`; pass everything else as arguments.
 
 ## Self-hosted Ductly
 
@@ -30,8 +29,10 @@ To use a self-hosted Ductly deployment instead of ductly.io:
 | `DUCTLY_SERVER_NAME` | `server_name` | The conduit's TLS server name. |
 | `DUCTLY_DOMAIN` | | Sets the portal and the conduit from one apex domain. |
 
-The Django and Flask integrations also accept the first four as settings or
-config keys.
+The Django, Flask and FastAPI integrations read all of these from the
+environment (Django and Flask also from settings or config keys).
+{func}`ductly.connect` and {func}`ductly.aconnect` read only `DUCTLY_DOMAIN`:
+pass the others as arguments.
 
 For {func}`ductly.login` and {func}`ductly.login_with_key`, pass
 `portal_url`.

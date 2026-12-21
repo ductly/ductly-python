@@ -4,7 +4,9 @@ The real native core ships only inside the release wheels, so a source
 checkout (and ReadTheDocs) can't import it, and ``import ductly`` would fail.
 ``conf.py`` installs this module in its place. It only has to make the public
 modules importable and give the exceptions their documentation: nothing here
-runs. Its names must match ``src/ductly/_native.pyi``.
+runs. Its names must match ``src/ductly/_native.pyi``, and its exception
+docstrings and ``kind`` codes those of the native module (``sdk/python`` and
+``sdk/core/src/error.rs`` in the Ductly monorepo).
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ __version__ = "docs"
 
 
 class DuctlyError(Exception):
-    """Base class of every error the Ductly SDK raises."""
+    """A Ductly tunnel or sign-in failure: the base of every error the SDK raises."""
 
     #: A short, stable code for the failure, such as ``"auth_required"``.
     #: Match on it, or on the subclass, rather than on the message.
@@ -23,9 +25,10 @@ class DuctlyError(Exception):
 
 
 class AuthRequiredError(DuctlyError):
-    """No API key was given and there is no saved sign-in.
+    """No Ductly account: sign in first.
 
-    Sign in with :func:`ductly.login` or ``ductly auth login``, or set
+    No API key was given, ``DUCTLY_API_KEY`` is unset and there is no saved
+    sign-in. Sign in with :func:`ductly.login` or ``ductly auth login``, or set
     ``DUCTLY_API_KEY``.
     """
 
@@ -33,25 +36,29 @@ class AuthRequiredError(DuctlyError):
 
 
 class InvalidApiKeyError(DuctlyError):
-    """The API key was rejected: it is malformed, revoked or expired."""
+    """The portal rejected the API key."""
 
     kind = "invalid_api_key"
 
 
 class HostnameInUseError(DuctlyError):
-    """The requested reserved hostname is already served by another tunnel."""
+    """The hostname is already served by another tunnel."""
 
     kind = "hostname_in_use"
 
 
 class ConcurrentLimitError(DuctlyError):
-    """The account already has as many tunnels open as its plan allows."""
+    """The plan's concurrent tunnel limit is reached."""
 
     kind = "concurrent_limit"
 
 
 class BlockedError(DuctlyError):
-    """The account or the hostname is blocked from opening tunnels."""
+    """Blocked for violating the terms of service.
+
+    The account, hostname or address is blocked. This is final: retrying
+    doesn't help.
+    """
 
     kind = "blocked"
 
