@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Native parts of a local `maturin develop` build (see README, Development)
+src/ductly/_native.*
+!src/ductly/_native.pyi
+src/ductly/bin/

@@ -11,9 +11,12 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Ductly" }]
-keywords = ["ductly", "sdk", "api"]
+keywords = ["ductly", "sdk", "tunnel", "localhost", "django", "webhooks"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
+    "Framework :: Django",
+    "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.2",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -26,7 +29,19 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
+# No dependencies: the release wheels on PyPI also carry the native core
+# (ductly._native, closed source) and the ductly CLI, and are built from this
+# repository's source by the private Ductly monorepo (see "Releasing" in
+# README.md). This [project] table is their metadata.
 dependencies = []
+
+# The full Ductly CLI, bundled in the release wheels (see ductly/cli.py).
+[project.scripts]
+ductly = "ductly.cli:main"
+
+# One install target per framework integration: `pip install "ductly[django]"`.
+[project.optional-dependencies]
+django = ["django>=4.2"]
 
 [project.urls]
 Homepage = "https://github.com/ductly/ductly-python"
@@ -40,6 +55,8 @@ dev = [
     "pytest-cov>=5",
     "mypy>=1.11",
     "ruff>=0.6",
+    "django>=4.2",
+    "django-stubs>=5.0",
 ]
 
 [tool.hatch.version]
@@ -48,6 +65,8 @@ path = "src/ductly/_version.py"
 [tool.hatch.build.targets.sdist]
 include = ["src/ductly", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
 
+# Local development builds only: a hatchling wheel has no native core, so it
+# is never published (the release wheels are built with maturin, see README).
 [tool.hatch.build.targets.wheel]
 packages = ["src/ductly"]
 
