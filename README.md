@@ -28,7 +28,7 @@ ductly -- npm run dev         # start a dev server and share it
 
 Requires Python 3.10 or newer and a free Ductly account.
 
-Full documentation: <https://ductly-python.readthedocs.io>.
+Full documentation: <https://ductly-sdk-for-python.readthedocs.io>.
 
 ## Django
 
