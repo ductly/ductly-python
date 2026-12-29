@@ -341,6 +341,10 @@ commit bumps it:
    publishes to PyPI.
 2. To ship a particular commit of this repository rather than `main`, tag it
    `v<version>` first.
+3. Once the release is on PyPI, the monorepo's workflow tags the commit it
+   was built from `v<version>` here, unless that tag already exists. That tag
+   is what ReadTheDocs builds the release's documentation from; `latest`
+   follows `main`.
 
 `src/ductly/_version.py` stays at a development version: it is what a source
 checkout reports, never what is released. Update `CHANGELOG.md` as changes
