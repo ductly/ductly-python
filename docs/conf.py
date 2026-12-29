@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import re
 import sys
 from pathlib import Path
 
@@ -16,15 +18,30 @@ import _native_stub  # noqa: E402
 
 sys.modules["ductly._native"] = _native_stub
 
-import ductly  # noqa: E402
-
 # -- Project ------------------------------------------------------------------
 
 project = "Ductly Python SDK"
 author = "Ductly"
 copyright = "Ductly"
-release = ductly.__version__
-version = ".".join(release.split(".")[:2])
+
+
+# The version a release's docs are for comes from the tag being built:
+# src/ductly/_version.py stays at a development version, because the
+# monorepo's release tag stamps the real one into the wheels. ReadTheDocs
+# gives the tag (also for "stable") in READTHEDOCS_GIT_IDENTIFIER; the
+# monorepo's release workflow tags this repository v<version>.
+# DUCTLY_DOCS_VERSION overrides it, for a local build.
+def _docs_version() -> str:
+    if override := os.environ.get("DUCTLY_DOCS_VERSION"):
+        return override
+    ref = os.environ.get("READTHEDOCS_GIT_IDENTIFIER", "")
+    if re.fullmatch(r"v\d+(\.\d+)*\S*", ref):
+        return ref[1:]
+    return "development"
+
+
+release = _docs_version()
+version = release
 
 # -- General ------------------------------------------------------------------
 

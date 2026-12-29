@@ -58,5 +58,6 @@ the framework integrations, which are documented with their guides:
 .. py:data:: ductly.__version__
    :type: str
 
-   The installed SDK version, e.g. ``"0.1.0"``.
+   The installed SDK version, e.g. ``"0.2.1"``. A source checkout reports a
+   development version: releases get theirs when the wheels are built.
 ```
