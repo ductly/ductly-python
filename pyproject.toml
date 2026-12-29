@@ -50,7 +50,7 @@ flask = ["flask>=2.3"]
 [project.urls]
 Homepage = "https://github.com/ductly/ductly-python"
 Repository = "https://github.com/ductly/ductly-python"
-Documentation = "https://ductly-python.readthedocs.io"
+Documentation = "https://ductly-sdk-for-python.readthedocs.io"
 Issues = "https://github.com/ductly/ductly-python/issues"
 Changelog = "https://github.com/ductly/ductly-python/blob/main/CHANGELOG.md"
 
